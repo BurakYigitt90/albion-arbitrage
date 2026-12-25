@@ -1,318 +1,705 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Albion Master Arbitraj Terminali</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #121212; color: #e0e0e0; margin: 0; padding: 20px; }
-        .container { max-width: 1400px; margin: auto; background: #1e1e1e; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
-        h1 { font-size: 20px; margin-bottom: 20px; color: #ffa726; }
-        .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: flex-end; }
-        .control-group { display: flex; flex-direction: column; gap: 5px; }
-        select, button { padding: 10px; background: #2d2d2d; color: #fff; border: 1px solid #444; border-radius: 4px; font-size: 14px; }
-        button { background: #d32f2f; cursor: pointer; font-weight: bold; }
-        button:hover { background: #f44336; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #333; font-size: 12px; }
-        th { background: #252525; color: #ffa726; }
-        .profit { color: #66bb6a; font-weight: bold; }
-        .loading { text-align: center; padding: 20px; font-style: italic; color: #888; }
-        .item-name { color: #4fc3f7; font-weight: bold; }
-        .stale { color: #ef5350; font-size: 11px; }
-        .fresh { color: #66bb6a; font-size: 11px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Albion Arbitraj & Black Market Takip</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-hover: #1f242e;
+      --border: #2a2f3a;
+      --text: #e8ecf1;
+      --text-muted: #8b95a5;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-group label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-fetch {
+      grid-column: 1 / -1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-fetch:hover { background: var(--accent-hover); }
+    .btn-fetch:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 4px;
+      background: var(--surface);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s;
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.86rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    td {
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+
+    .item-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-cell img {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .item-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .item-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .profit-pos { color: var(--green); font-weight: 700; }
+    .profit-neg { color: var(--red); font-weight: 600; }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .dot-green { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-red { background: var(--red); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .modal h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .modal-row:last-of-type { border-bottom: none; }
+
+    .modal-close {
+      margin-top: 14px;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .modal-close:hover { border-color: var(--accent); }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Albion Online Arbitraj & Black Market</h1>
+        <span>Albion Online Data Project (AODP) canlı topluluk verisiyle kâr hesabı</span>
+      </div>
+    </header>
 
-<div class="container">
-    <h1>Albion En Karlı 20 Arbitraj Fırsatı</h1>
-    
     <div class="controls">
-        <div class="control-group">
-            <label>Alış Yeri (Kaynak):</label>
-            <select id="sourceCity">
-                <option value="Martlock">Martlock</option>
-                <option value="Bridgewatch">Bridgewatch</option>
-                <option value="Lymhurst">Lymhurst</option>
-                <option value="Thetford">Thetford</option>
-                <option value="Fort Sterling">Fort Sterling</option>
-                <option value="Caerleon">Caerleon (Normal Market)</option>
-                <option value="Brecilian">Brecilian</option>
-            </select>
-        </div>
-        
-        <div class="control-group">
-            <label>Satış Yeri (Hedef):</label>
-            <select id="targetCity">
-                <option value="Black Market" selected>Caerleon Black Market</option>
-                <option value="Caerleon">Caerleon (Normal Market)</option>
-                <option value="Martlock">Martlock</option>
-                <option value="Bridgewatch">Bridgewatch</option>
-                <option value="Lymhurst">Lymhurst</option>
-                <option value="Thetford">Thetford</option>
-                <option value="Fort Sterling">Fort Sterling</option>
-                <option value="Brecilian">Brecilian</option>
-            </select>
-        </div>
+      <div class="control-group">
+        <label>Sunucu</label>
+        <select id="server">
+          <option value="https://europe.albion-online-data.com">Europe (Avrupa)</option>
+          <option value="https://west.albion-online-data.com">Americas (West)</option>
+          <option value="https://east.albion-online-data.com">Asia (East)</option>
+        </select>
+      </div>
 
-        <div class="control-group">
-            <label>Taranacak Tier Aralığı:</label>
-            <select id="itemTier">
-                <option value="T4,T5">Tier 4 ve Tier 5 (Hızlı)</option>
-                <option value="T4,T5,T6" selected>Tier 4, 5, 6 (Önerilen)</option>
-                <option value="T4,T5,T6,T7,T8">Tüm Tier'lar (T4 - T8)</option>
-            </select>
-        </div>
+      <div class="control-group">
+        <label>Alış Şehri</label>
+        <select id="buyCity">
+          <option value="Caerleon">Caerleon</option>
+          <option value="Martlock">Martlock</option>
+          <option value="Bridgewatch">Bridgewatch</option>
+          <option value="Lymhurst">Lymhurst</option>
+          <option value="Fort Sterling">Fort Sterling</option>
+          <option value="Thetford">Thetford</option>
+          <option value="Brecilien">Brecilien</option>
+        </select>
+      </div>
 
-        <div class="control-group">
-            <label>Premium:</label>
-            <select id="isPremium">
-                <option value="true">Var (-%4 Vergi)</option>
-                <option value="false">Yok (-%8 Vergi)</option>
-            </select>
-        </div>
+      <div class="control-group">
+        <label>Satış Şehri</label>
+        <select id="sellCity">
+          <option value="Black Market" selected>Black Market</option>
+          <option value="Caerleon">Caerleon</option>
+          <option value="Martlock">Martlock</option>
+          <option value="Bridgewatch">Bridgewatch</option>
+          <option value="Lymhurst">Lymhurst</option>
+          <option value="Fort Sterling">Fort Sterling</option>
+          <option value="Thetford">Thetford</option>
+          <option value="Brecilien">Brecilien</option>
+        </select>
+      </div>
 
-        <div>
-            <button onclick="runMasterScanner()">En Karlı 20'yi Bul</button>
-        </div>
+      <div class="control-group">
+        <label>Tier</label>
+        <select id="tier">
+          <option value="T4">Tier 4</option>
+          <option value="T5">Tier 5</option>
+          <option value="T6" selected>Tier 6</option>
+          <option value="T7">Tier 7</option>
+          <option value="T8">Tier 8</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Büyü (Enchant)</label>
+        <select id="enchant">
+          <option value="0">.0 (Normal)</option>
+          <option value="1" selected>.1</option>
+          <option value="2">.2</option>
+          <option value="3">.3</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Hesap Türü</label>
+        <select id="premium">
+          <option value="0.04" selected>Premium (%4 Vergi)</option>
+          <option value="0.08">Premiumsuz (%8 Vergi)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Maks. Veri Yaşı</label>
+        <select id="maxAge">
+          <option value="60">Son 1 Saat</option>
+          <option value="180">Son 3 Saat</option>
+          <option value="360" selected>Son 6 Saat</option>
+          <option value="1440">Son 24 Saat</option>
+          <option value="99999">Tümü</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Eşya Ara</label>
+        <input type="text" id="searchInput" placeholder="Örn: Bag, Cape, Claymore..." />
+      </div>
+
+      <button class="btn-fetch" id="fetchBtn">Fiyatları Getir ve Hesapla</button>
     </div>
 
-    <div id="status"></div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
 
-    <table>
+    <div class="status-bar">
+      <span id="statusText">Hazır. Filtreleri seçip "Fiyatları Getir" butonuna bas.</span>
+      <span><input type="checkbox" id="onlyProfit" /> Sadece kârlı olanları göster</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
         <thead>
-            <tr>
-                <th>Sıra</th>
-                <th>Item Name</th>
-                <th>Tier</th>
-                <th>Enchant</th>
-                <th>Quality</th>
-                <th>Buying Price</th>
-                <th>Selling Price</th>
-                <th>Profit (Net)</th>
-                <th>Margin</th>
-                <th>Veri Zamanı</th>
-            </tr>
+          <tr>
+            <th>Eşya</th>
+            <th>Alış (Sell Order)</th>
+            <th>Satış (Buy Order)</th>
+            <th>Net Kâr</th>
+            <th>ROI (%)</th>
+            <th>Veri Yaşı (Alış / Satış)</th>
+          </tr>
         </thead>
-        <tbody id="resultBody">
-            <tr><td colspan="10" class="loading">Pazarları taramak için butona bas kankam.</td></tr>
+        <tbody id="resultsBody">
+          <tr><td colspan="6" class="empty-state">Henüz veri çekilmedi.</td></tr>
         </tbody>
-    </table>
-</div>
+      </table>
+    </div>
+  </div>
 
-<script>
-    // ID'leri kullanıcı dostu İngilizce isimlere çeviren sözlük
-    const itemNameMap = {
-        "BAG": "Bag", "CAPE": "Cape",
-        "SWORD": "Broadsword", "2H_DUALSWORD": "Dual Swords", "2H_CLAYMORE": "Claymore",
-        "2H_BOW": "Bow", "2H_WARBOW": "Warbow", "2H_LONGBOW": "Longbow",
-        "MAIN_AXE": "Battleaxe", "2H_AXE": "Greataxe", "2H_HALBERD": "Halberd",
-        "MAIN_HAMMER": "Hammer", "2H_HAMMER": "Great Hammer",
-        "2H_CROSSBOW": "Crossbow", "2H_CROSSBOW_LARGE": "Heavy Crossbow",
-        "MAIN_FIRESTAFF": "Fire Staff", "2H_FIRESTAFF": "Great Fire Staff",
-        "MAIN_HOLYSTAFF": "Holy Staff", "2H_HOLYSTAFF": "Great Holy Staff",
-        "ARMOR_PLATE_SET1": "Knight Armor", "ARMOR_PLATE_SET2": "Footman Armor", "ARMOR_PLATE_SET3": "Soldier Armor",
-        "HEAD_PLATE_SET1": "Knight Helmet", "HEAD_PLATE_SET2": "Footman Helmet", "HEAD_PLATE_SET3": "Soldier Helmet",
-        "SHOES_PLATE_SET1": "Knight Boots", "SHOES_PLATE_SET2": "Footman Boots", "SHOES_PLATE_SET3": "Soldier Boots",
-        "ARMOR_LEATHER_SET1": "Stalker Jacket", "ARMOR_LEATHER_SET2": "Mercenary Jacket", "ARMOR_LEATHER_SET3": "Hunter Jacket",
-        "HEAD_LEATHER_SET1": "Stalker Hood", "HEAD_LEATHER_SET2": "Mercenary Hood", "HEAD_LEATHER_SET3": "Hunter Hood",
-        "SHOES_LEATHER_SET1": "Stalker Shoes", "SHOES_LEATHER_SET2": "Mercenary Shoes", "SHOES_LEATHER_SET3": "Hunter Shoes",
-        "ARMOR_CLOTH_SET1": "Scholar Robe", "ARMOR_CLOTH_SET2": "Cleric Robe", "ARMOR_CLOTH_SET3": "Mage Robe",
-        "HEAD_CLOTH_SET1": "Scholar Cowl", "HEAD_CLOTH_SET2": "Cleric Cowl", "HEAD_CLOTH_SET3": "Mage Cowl",
-        "SHOES_CLOTH_SET1": "Scholar Sandals", "SHOES_CLOTH_SET2": "Cleric Sandals", "SHOES_CLOTH_SET3": "Mage Sandals",
-        "FISHINGROD": "Fishing Rod", "ARMOR_FISHING": "Fisherman Garb", "HEAD_FISHING": "Fisherman Cap", "SHOES_FISHING": "Fisherman Boots",
-        "POTION_HEAL": "Healing Potion", "POTION_ENERGY": "Energy Potion", "POTION_STONESKIN": "Stoneskin Potion"
+  <!-- Detay Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Eşya Detayı</h2>
+      <div class="modal-row"><span>Alış Fiyatı</span><strong id="mBuy">-</strong></div>
+      <div class="modal-row"><span>Brüt Satış Fiyatı</span><strong id="mSell">-</strong></div>
+      <div class="modal-row"><span>Satış Vergisi</span><strong id="mTax">-</strong></div>
+      <div class="modal-row"><span>Net Satış</span><strong id="mNetSell">-</strong></div>
+      <div class="modal-row"><span>Net Kâr</span><strong id="mProfit">-</strong></div>
+      <div class="modal-row"><span>ROI</span><strong id="mRoi">-</strong></div>
+      <button class="modal-close" id="modalClose">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    // Doğrulanmış Albion Online temel eşya ID'leri ve resmi isimleri
+    const BASE_ITEMS = [
+      { id: "BAG", name: "Bag (Çanta)" },
+      { id: "CAPE", name: "Cape (Pelerin)" },
+      { id: "MAIN_SWORD", name: "Broadsword" },
+      { id: "2H_CLAYMORE", name: "Claymore" },
+      { id: "2H_DUALSWORD", name: "Dual Swords" },
+      { id: "MAIN_AXE", name: "Battleaxe" },
+      { id: "2H_AXE", name: "Greataxe" },
+      { id: "2H_HALBERD", name: "Halberd" },
+      { id: "MAIN_MACE", name: "Mace" },
+      { id: "MAIN_SPEAR", name: "Spear" },
+      { id: "2H_GLAIVE", name: "Glaive" },
+      { id: "2H_BOW", name: "Bow" },
+      { id: "2H_LONGBOW", name: "Longbow" },
+      { id: "2H_CROSSBOW", name: "Crossbow" },
+      { id: "MAIN_FIRESTAFF", name: "Fire Staff" },
+      { id: "2H_INFERNOSTAFF", name: "Great Fire Staff" },
+      { id: "MAIN_FROSTSTAFF", name: "Frost Staff" },
+      { id: "2H_FROSTSTAFF", name: "Great Frost Staff" },
+      { id: "MAIN_CURSEDSTAFF", name: "Cursed Staff" },
+      { id: "MAIN_HOLYSTAFF", name: "Holy Staff" },
+      { id: "MAIN_NATURESTAFF", name: "Nature Staff" },
+      { id: "MAIN_DAGGER", name: "Dagger" },
+      { id: "2H_DAGGERPAIR", name: "Dagger Pair" },
+      { id: "2H_QUARTERSTAFF", name: "Quarterstaff" },
+      { id: "HEAD_PLATE_SET1", name: "Soldier Helmet" },
+      { id: "ARMOR_PLATE_SET1", name: "Soldier Armor" },
+      { id: "SHOES_PLATE_SET1", name: "Soldier Boots" },
+      { id: "HEAD_LEATHER_SET1", name: "Mercenary Hood" },
+      { id: "ARMOR_LEATHER_SET1", name: "Mercenary Jacket" },
+      { id: "SHOES_LEATHER_SET1", name: "Mercenary Shoes" },
+      { id: "HEAD_CLOTH_SET1", name: "Scholar Cowl" },
+      { id: "ARMOR_CLOTH_SET1", name: "Scholar Robe" },
+      { id: "SHOES_CLOTH_SET1", name: "Scholar Sandals" },
+      { id: "HEAD_CLOTH_SET2", name: "Cleric Cowl" },
+      { id: "ARMOR_CLOTH_SET2", name: "Cleric Robe" },
+      { id: "SHOES_CLOTH_SET2", name: "Cleric Sandals" }
+    ];
+
+    let calculatedRows = [];
+
+    const els = {
+      server: document.getElementById("server"),
+      buyCity: document.getElementById("buyCity"),
+      sellCity: document.getElementById("sellCity"),
+      tier: document.getElementById("tier"),
+      enchant: document.getElementById("enchant"),
+      premium: document.getElementById("premium"),
+      maxAge: document.getElementById("maxAge"),
+      searchInput: document.getElementById("searchInput"),
+      onlyProfit: document.getElementById("onlyProfit"),
+      fetchBtn: document.getElementById("fetchBtn"),
+      statusText: document.getElementById("statusText"),
+      resultsBody: document.getElementById("resultsBody"),
+      progressWrap: document.getElementById("progressWrap"),
+      progressBar: document.getElementById("progressBar"),
+      modalBackdrop: document.getElementById("modalBackdrop"),
+      modalTitle: document.getElementById("modalTitle"),
+      mBuy: document.getElementById("mBuy"),
+      mSell: document.getElementById("mSell"),
+      mTax: document.getElementById("mTax"),
+      mNetSell: document.getElementById("mNetSell"),
+      mProfit: document.getElementById("mProfit"),
+      mRoi: document.getElementById("mRoi"),
+      modalClose: document.getElementById("modalClose")
     };
 
-    const qualityNames = {
-        1: "Normal",
-        2: "Good",
-        3: "Outstanding",
-        4: "Excellent",
-        5: "Masterpiece"
-    };
-
-    function parseItemCode(rawId) {
-        // Örn: T5_SWORD@2 -> Tier: T5, Base: SWORD, Enchant: .2
-        let enchant = ".0";
-        let cleanId = rawId;
-        if (rawId.includes("@")) {
-            let parts = rawId.split("@");
-            cleanId = parts[0];
-            enchant = "." + parts[1];
-        }
-
-        let tier = cleanId.substring(0, 2); // T4, T5 vb.
-        let typeKey = cleanId.substring(3); // Kalan kısım (SWORD, BAG vb.)
-
-        let readableName = itemNameMap[typeKey] || typeKey;
-        return { readableName, tier, enchant };
+    // Tercihleri yükle
+    function loadPrefs() {
+      const saved = JSON.parse(localStorage.getItem("albion_prefs") || "{}");
+      ["server", "buyCity", "sellCity", "tier", "enchant", "premium", "maxAge"].forEach(k => {
+        if (saved[k]) els[k].value = saved[k];
+      });
     }
 
-    function getMasterItemList(tiersStr) {
-        let tiers = tiersStr.split(',');
-        let rawTypes = Object.keys(itemNameMap);
-        let list = [];
-
-        tiers.forEach(tier => {
-            rawTypes.forEach(type => {
-                let base = `${tier}_${type}`;
-                list.push(base);
-                list.push(`${base}@1`);
-                list.push(`${base}@2`);
-                list.push(`${base}@3`);
-            });
-        });
-        return list;
+    function savePrefs() {
+      const prefs = {};
+      ["server", "buyCity", "sellCity", "tier", "enchant", "premium", "maxAge"].forEach(k => {
+        prefs[k] = els[k].value;
+      });
+      localStorage.setItem("albion_prefs", JSON.stringify(prefs));
     }
 
-    function chunkArray(array, size) {
-        let result = [];
-        for (let value of array) {
-            let lastGroup = result[result.length - 1];
-            if (!lastGroup || lastGroup.length === size) {
-                result.push([value]);
-            } else {
-                lastGroup.push(value);
-            }
-        }
-        return result;
+    function formatSilver(n) {
+      return Math.round(n).toLocaleString("tr-TR");
     }
 
-    async function runMasterScanner() {
-        const source = document.getElementById('sourceCity').value;
-        const target = document.getElementById('targetCity').value;
-        const tiersStr = document.getElementById('itemTier').value;
-        const premium = document.getElementById('isPremium').value === 'true';
-        const tbody = document.getElementById('resultBody');
-        const statusDiv = document.getElementById('status');
-
-        if (source === target) {
-            alert("Alış ve Satış yeri aynı olamaz kanka!");
-            return;
-        }
-
-        tbody.innerHTML = `<tr><td colspan="10" class="loading">Pazarlar taranıyor, en karlı 20 fırsat ayıklanıyor... Bekle kankam.</td></tr>`;
-        statusDiv.innerHTML = "";
-
-        let allItems = getMasterItemList(tiersStr);
-        let chunks = chunkArray(allItems, 35);
-        let masterResults = [];
-
-        try {
-            for (let i = 0; i < chunks.length; i++) {
-                statusDiv.innerHTML = `Tarama ilerlemesi: Parça ${i + 1} / ${chunks.length} işleniyor...`;
-                let itemsString = chunks[i].join(',');
-                let url = `https://west.albion-online-data.com/api/v2/stats/prices/${itemsString}?locations=${source},${target}`;
-                
-                let response = await fetch(url);
-                let data = await response.json();
-
-                if (data && data.length > 0) {
-                    let marketMap = {};
-                    data.forEach(row => {
-                        let key = `${row.item_id}_${row.quality}`;
-                        if (!marketMap[key]) marketMap[key] = {};
-                        marketMap[key][row.city] = row;
-                    });
-
-                    for (let key of Object.keys(marketMap)) {
-                        let parts = key.split('_');
-                        let quality = parseInt(parts.pop());
-                        let itemId = parts.join('_');
-
-                        let itemData = marketMap[key];
-                        if (!itemData[source] || !itemData[target]) continue;
-
-                        let buyRecord = itemData[source];
-                        let sellRecord = itemData[target];
-
-                        let buyPrice = buyRecord.sell_price_min;
-                        let sellPrice = target === 'Black Market' ? sellRecord.buy_price_max : sellRecord.sell_price_min;
-
-                        if (buyPrice <= 0 || sellPrice <= 0 || sellPrice <= buyPrice) continue;
-
-                        let taxRate = premium ? 0.04 : 0.08;
-                        let taxAmount = sellPrice * taxRate;
-                        let netProfit = sellPrice - buyPrice - taxAmount;
-
-                        if (netProfit <= 0) continue;
-
-                        let profitMargin = (netProfit / buyPrice) * 100;
-
-                        // Verinin sisteme girilme zamanını alalım (Kaynak veya Hedef marketten en güncel olanı)
-                        let timeStr = buyRecord.updated > sellRecord.updated ? buyRecord.updated : sellRecord.updated;
-
-                        let parsed = parseItemCode(itemId);
-
-                        masterResults.push({
-                            readableName: parsed.readableName,
-                            tier: parsed.tier,
-                            enchant: parsed.enchant,
-                            quality: qualityNames[quality] || quality,
-                            buyPrice,
-                            sellPrice,
-                            netProfit,
-                            profitMargin,
-                            updated: timeStr
-                        });
-                    }
-                }
-            }
-
-            statusDiv.innerHTML = "";
-            tbody.innerHTML = "";
-
-            if (masterResults.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="loading">Bu kriterlerde karlı arbitraj fırsatı bulunamadı kanka.</td></tr>`;
-                return;
-            }
-
-            // En yüksek net kâra göre büyükten küçüğe sırala ve ilk 20'yi al
-            masterResults.sort((a, b) => b.netProfit - a.netProfit);
-            let top20 = masterResults.slice(0, 20);
-
-            top20.forEach((res, index) => {
-                // Zamanı okunabilir formata çevirelim (kaç saat/dakika önce)
-                let updateTimeText = "Bilinmiyor";
-                if (res.updated && res.updated !== "0001-01-01T00:00:00") {
-                    let updateDate = new Date(res.updated);
-                    let now = new Date();
-                    let diffHours = Math.floor((now - updateDate) / (1000 * 60 * 60));
-                    if (diffHours < 1) {
-                        let diffMins = Math.floor((now - updateDate) / (1000 * 60));
-                        updateTimeText = `${diffMins} dk önce`;
-                    } else if (diffHours < 24) {
-                        updateTimeText = `${diffHours} sa önce`;
-                    } else {
-                        let diffDays = Math.floor(diffHours / 24);
-                        updateTimeText = `${diffDays} gün önce`;
-                    }
-                }
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td><b>#${index + 1}</b></td>
-                        <td class="item-name">${res.readableName}</td>
-                        <td><b>${res.tier}</b></td>
-                        <td>${res.enchant}</td>
-                        <td>${res.quality}</td>
-                        <td>${res.buyPrice.toLocaleString()} s</td>
-                        <td>${res.sellPrice.toLocaleString()} s</td>
-                        <td class="profit">${res.netProfit.toLocaleString()} s</td>
-                        <td class="profit">%${res.profitMargin.toFixed(1)}</td>
-                        <td>${updateTimeText}</td>
-                    </tr>
-                `;
-            });
-
-        } catch (error) {
-            console.error(error);
-            tbody.innerHTML = `<tr><td colspan="10" class="loading" style="color: #ef5350;">Veri çekerken hata oluştu kanka!</td></tr>`;
-        }
+    function minutesSince(isoDate) {
+      if (!isoDate || isoDate.startsWith("0001")) return null;
+      const diff = (Date.now() - new Date(isoDate + "Z").getTime()) / 60000;
+      return diff >= 0 ? Math.round(diff) : null;
     }
-</script>
 
+    function formatAge(mins) {
+      if (mins === null) return "Veri yok";
+      if (mins < 60) return `${mins} dk`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h} sa ${m} dk`;
+    }
+
+    function ageDot(mins) {
+      if (mins === null || mins > 360) return "dot-red";
+      if (mins > 120) return "dot-yellow";
+      return "dot-green";
+    }
+
+    async function fetchPrices() {
+      savePrefs();
+      const server = els.server.value;
+      const buyCity = els.buyCity.value;
+      const sellCity = els.sellCity.value;
+      const tier = els.tier.value;
+      const enchant = els.enchant.value;
+      const taxRate = parseFloat(els.premium.value);
+
+      const suffix = enchant === "0" ? "" : `@${enchant}`;
+      const fullItems = BASE_ITEMS.map(item => ({
+        ...item,
+        fullId: `${tier}_${item.id}${suffix}`,
+        displayName: `${tier}.${enchant} ${item.name}`
+      }));
+
+      els.fetchBtn.disabled = true;
+      els.progressWrap.style.display = "block";
+      els.progressBar.style.width = "10%";
+      els.statusText.textContent = "Veriler çekiliyor...";
+
+      const locations = encodeURIComponent(`${buyCity},${sellCity}`);
+      const chunkSize = 18;
+      const allData = [];
+
+      try {
+        for (let i = 0; i < fullItems.length; i += chunkSize) {
+          const chunk = fullItems.slice(i, i + chunkSize).map(x => x.fullId).join(",");
+          const url = `${server}/api/v2/stats/prices/${chunk}.json?locations=${locations}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`API Hatası: ${res.status}`);
+          const data = await res.json();
+          allData.push(...data);
+          const pct = Math.min(100, Math.round(((i + chunkSize) / fullItems.length) * 100));
+          els.progressBar.style.width = `${pct}%`;
+        }
+
+        // Fiyatları eşleştir (Kalite 1 - Normal öncelikli veya en iyi fiyat)
+        calculatedRows = fullItems.map(item => {
+          const itemPrices = allData.filter(d => d.item_id === item.fullId);
+          const buyEntries = itemPrices.filter(d => d.city === buyCity && d.sell_price_min > 0);
+          const sellEntries = itemPrices.filter(d => d.city === sellCity && d.buy_price_max > 0);
+
+          if (!buyEntries.length || !sellEntries.length) return null;
+
+          // En ucuz alış sell order
+          buyEntries.sort((a, b) => a.sell_price_min - b.sell_price_min);
+          const bestBuy = buyEntries[0];
+
+          // En yüksek satış buy order
+          sellEntries.sort((a, b) => b.buy_price_max - a.buy_price_max);
+          const bestSell = sellEntries[0];
+
+          const buyPrice = bestBuy.sell_price_min;
+          const sellPrice = bestSell.buy_price_max;
+          const tax = sellPrice * taxRate;
+          const netSell = sellPrice - tax;
+          const netProfit = netSell - buyPrice;
+          const roi = (netProfit / buyPrice) * 100;
+
+          return {
+            fullId: item.fullId,
+            cleanName: item.name,
+            displayName: item.displayName,
+            buyPrice,
+            sellPrice,
+            tax,
+            netSell,
+            netProfit,
+            roi,
+            buyAge: minutesSince(bestBuy.sell_price_min_date),
+            sellAge: minutesSince(bestSell.buy_price_max_date)
+          };
+        }).filter(Boolean);
+
+        calculatedRows.sort((a, b) => b.netProfit - a.netProfit);
+        renderTable();
+        els.statusText.textContent = `${calculatedRows.length} eşya için canlı veri eşleştirildi.`;
+      } catch (err) {
+        console.error(err);
+        els.statusText.textContent = "Veri çekilirken hata oluştu. İnternet veya sunucu durumunu kontrol et.";
+        els.resultsBody.innerHTML = `<tr><td colspan="6" class="empty-state">Bağlantı hatası: ${err.message}</td></tr>`;
+      } finally {
+        els.fetchBtn.disabled = false;
+        setTimeout(() => { els.progressWrap.style.display = "none"; }, 400);
+      }
+    }
+
+    function renderTable() {
+      const search = els.searchInput.value.trim().toLowerCase();
+      const onlyProfit = els.onlyProfit.checked;
+      const maxAge = parseInt(els.maxAge.value, 10);
+
+      const filtered = calculatedRows.filter(row => {
+        if (search && !row.displayName.toLowerCase().includes(search)) return false;
+        if (onlyProfit && row.netProfit <= 0) return false;
+        if (row.buyAge !== null && row.buyAge > maxAge) return false;
+        if (row.sellAge !== null && row.sellAge > maxAge) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        els.resultsBody.innerHTML = `<tr><td colspan="6" class="empty-state">Seçili filtrelere uygun güncel veri bulunamadı.</td></tr>`;
+        return;
+      }
+
+      els.resultsBody.innerHTML = filtered.map((r, idx) => `
+        <tr data-idx="${idx}">
+          <td>
+            <div class="item-cell">
+              <img src="https://render.albiononline.com/v1/item/${r.fullId}.png" alt="${r.cleanName}" loading="lazy" />
+              <div>
+                <div class="item-title">${r.displayName}</div>
+                <div class="item-sub">
+                  <span>${r.fullId}</span>
+                  <button class="copy-btn" onclick="copyName(event, '${r.cleanName.split(' (')[0]}')">Kopyala</button>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>${formatSilver(r.buyPrice)}</td>
+          <td>${formatSilver(r.sellPrice)}</td>
+          <td class="${r.netProfit >= 0 ? 'profit-pos' : 'profit-neg'}">${r.netProfit >= 0 ? '+' : ''}${formatSilver(r.netProfit)}</td>
+          <td class="${r.roi >= 0 ? 'profit-pos' : 'profit-neg'}">%${r.roi.toFixed(1)}</td>
+          <td>
+            <div><span class="dot ${ageDot(r.buyAge)}"></span>${formatAge(r.buyAge)}</div>
+            <div><span class="dot ${ageDot(r.sellAge)}"></span>${formatAge(r.sellAge)}</div>
+          </td>
+        </tr>
+      `).join("");
+
+      // Satır tıklama -> Detay modal
+      els.resultsBody.querySelectorAll("tr").forEach((tr, i) => {
+        tr.addEventListener("click", () => openModal(filtered[i]));
+      });
+    }
+
+    function copyName(e, text) {
+      e.stopPropagation();
+      navigator.clipboard.writeText(text);
+      const btn = e.target;
+      btn.textContent = "Kopyalandı";
+      setTimeout(() => { btn.textContent = "Kopyala"; }, 1000);
+    }
+
+    function openModal(item) {
+      els.modalTitle.textContent = item.displayName;
+      els.mBuy.textContent = `${formatSilver(item.buyPrice)} gümüş`;
+      els.mSell.textContent = `${formatSilver(item.sellPrice)} gümüş`;
+      els.mTax.textContent = `-${formatSilver(item.tax)} gümüş`;
+      els.mNetSell.textContent = `${formatSilver(item.netSell)} gümüş`;
+      els.mProfit.textContent = `${item.netProfit >= 0 ? '+' : ''}${formatSilver(item.netProfit)} gümüş`;
+      els.mProfit.className = item.netProfit >= 0 ? "profit-pos" : "profit-neg";
+      els.mRoi.textContent = `%${item.roi.toFixed(2)}`;
+      els.modalBackdrop.style.display = "flex";
+    }
+
+    els.modalClose.addEventListener("click", () => els.modalBackdrop.style.display = "none");
+    els.modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.modalBackdrop) els.modalBackdrop.style.display = "none";
+    });
+    els.fetchBtn.addEventListener("click", fetchPrices);
+    els.searchInput.addEventListener("input", renderTable);
+    els.onlyProfit.addEventListener("change", renderTable);
+    els.maxAge.addEventListener("change", renderTable);
+
+    loadPrefs();
+  </script>
 </body>
 </html>
