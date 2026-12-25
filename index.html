@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Albion Arbitraj & Black Market Takip</title>
+  <title>Albion Arbitraj & Black Market Pro</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -17,6 +17,11 @@
       --green: #10b981;
       --yellow: #f59e0b;
       --red: #ef4444;
+      --q1: #9ca3af; /* Normal */
+      --q2: #60a5fa; /* Good */
+      --q3: #34d399; /* Outstanding */
+      --q4: #a78bfa; /* Excellent */
+      --q5: #fbbf24; /* Masterpiece */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,10 +33,7 @@
       padding: 16px;
     }
 
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1240px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -44,16 +46,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    header h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    header span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    header span { font-size: 0.8rem; color: var(--text-muted); }
 
     .controls {
       background: var(--surface);
@@ -61,37 +55,29 @@
       border-radius: 10px;
       padding: 14px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
     .control-group label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
     }
 
-    select, input[type="text"], input[type="number"] {
+    select, input[type="text"] {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 8px 10px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
     }
-
-    select:focus, input:focus {
-      border-color: var(--accent);
-    }
+    select:focus, input:focus { border-color: var(--accent); }
 
     .btn-fetch {
       grid-column: 1 / -1;
@@ -105,7 +91,6 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-
     .btn-fetch:hover { background: var(--accent-hover); }
     .btn-fetch:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -129,7 +114,6 @@
       margin-bottom: 12px;
       display: none;
     }
-
     .progress-bar {
       height: 100%;
       width: 0%;
@@ -147,7 +131,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 720px;
+      min-width: 780px;
       font-size: 0.86rem;
     }
 
@@ -167,21 +151,12 @@
       cursor: pointer;
       transition: background 0.12s;
     }
-
     tbody tr:last-child { border-bottom: none; }
     tbody tr:hover { background: var(--surface-hover); }
 
-    td {
-      padding: 10px 12px;
-      vertical-align: middle;
-    }
+    td { padding: 10px 12px; vertical-align: middle; }
 
-    .item-cell {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .item-cell { display: flex; align-items: center; gap: 10px; }
     .item-cell img {
       width: 40px;
       height: 40px;
@@ -191,18 +166,29 @@
       flex-shrink: 0;
     }
 
-    .item-title {
-      font-weight: 600;
-      color: var(--text);
-    }
-
+    .item-title { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .item-sub {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 6px;
+      margin-top: 2px;
     }
+
+    .q-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      text-transform: uppercase;
+    }
+    .q-1 { color: var(--q1); }
+    .q-2 { color: var(--q2); }
+    .q-3 { color: var(--q3); }
+    .q-4 { color: var(--q4); }
+    .q-5 { color: var(--q5); }
 
     .copy-btn {
       background: transparent;
@@ -213,7 +199,6 @@
       font-size: 0.68rem;
       cursor: pointer;
     }
-
     .copy-btn:hover { color: var(--text); border-color: var(--accent); }
 
     .profit-pos { color: var(--green); font-weight: 700; }
@@ -230,11 +215,7 @@
     .dot-yellow { background: var(--yellow); }
     .dot-red { background: var(--red); }
 
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--text-muted);
-    }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
 
     /* Modal */
     .modal-backdrop {
@@ -247,7 +228,6 @@
       padding: 16px;
       z-index: 99;
     }
-
     .modal {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -256,15 +236,7 @@
       width: 100%;
       padding: 20px;
     }
-
-    .modal h2 {
-      font-size: 1.05rem;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .modal h2 { font-size: 1.05rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .modal-row {
       display: flex;
       justify-content: space-between;
@@ -272,9 +244,7 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.88rem;
     }
-
     .modal-row:last-of-type { border-bottom: none; }
-
     .modal-close {
       margin-top: 14px;
       width: 100%;
@@ -292,8 +262,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>Albion Online Arbitraj & Black Market</h1>
-        <span>Albion Online Data Project (AODP) canlı topluluk verisiyle kâr hesabı</span>
+        <h1>Albion Online Arbitraj & Black Market Pro</h1>
+        <span>Birebir Quality (Kalite) eşleştirmeli, 100+ eşyalık canlı takip paneli</span>
       </div>
     </header>
 
@@ -356,6 +326,18 @@
       </div>
 
       <div class="control-group">
+        <label>Kalite (Quality)</label>
+        <select id="qualityFilter">
+          <option value="all" selected>Tümü (Ayrı Eşleştir)</option>
+          <option value="1">Normal</option>
+          <option value="2">Good</option>
+          <option value="3">Outstanding</option>
+          <option value="4">Excellent</option>
+          <option value="5">Masterpiece</option>
+        </select>
+      </div>
+
+      <div class="control-group">
         <label>Hesap Türü</label>
         <select id="premium">
           <option value="0.04" selected>Premium (%4 Vergi)</option>
@@ -388,14 +370,14 @@
 
     <div class="status-bar">
       <span id="statusText">Hazır. Filtreleri seçip "Fiyatları Getir" butonuna bas.</span>
-      <span><input type="checkbox" id="onlyProfit" /> Sadece kârlı olanları göster</span>
+      <span><input type="checkbox" id="onlyProfit" checked /> Sadece kârlı olanları göster</span>
     </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Eşya</th>
+            <th>Eşya / Kalite</th>
             <th>Alış (Sell Order)</th>
             <th>Satış (Buy Order)</th>
             <th>Net Kâr</th>
@@ -414,6 +396,7 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h2 id="modalTitle">Eşya Detayı</h2>
+      <div class="modal-row"><span>Kalite</span><strong id="mQuality">-</strong></div>
       <div class="modal-row"><span>Alış Fiyatı</span><strong id="mBuy">-</strong></div>
       <div class="modal-row"><span>Brüt Satış Fiyatı</span><strong id="mSell">-</strong></div>
       <div class="modal-row"><span>Satış Vergisi</span><strong id="mTax">-</strong></div>
@@ -425,44 +408,137 @@
   </div>
 
   <script>
-    // Doğrulanmış Albion Online temel eşya ID'leri ve resmi isimleri
+    const QUALITY_NAMES = {
+      1: "Normal",
+      2: "Good",
+      3: "Outstanding",
+      4: "Excellent",
+      5: "Masterpiece"
+    };
+
+    // Genişletilmiş ve doğrulanmış Albion Online temel eşya listesi (100+ eşya)
     const BASE_ITEMS = [
-      { id: "BAG", name: "Bag (Çanta)" },
-      { id: "CAPE", name: "Cape (Pelerin)" },
+      // Çanta & Pelerin
+      { id: "BAG", name: "Bag" },
+      { id: "CAPE", name: "Cape" },
+      // Kılıçlar
       { id: "MAIN_SWORD", name: "Broadsword" },
       { id: "2H_CLAYMORE", name: "Claymore" },
       { id: "2H_DUALSWORD", name: "Dual Swords" },
+      { id: "MAIN_SCIMITAR_MORGANA", name: "Clarent Blade" },
+      { id: "2H_CLEAVER_HELL", name: "Carving Sword" },
+      { id: "2H_DUALSCIMITAR_UNDEAD", name: "Galatine Pair" },
+      { id: "2H_CLAYMORE_AVALON", name: "Kingmaker" },
+      // Baltalar
       { id: "MAIN_AXE", name: "Battleaxe" },
       { id: "2H_AXE", name: "Greataxe" },
       { id: "2H_HALBERD", name: "Halberd" },
+      { id: "2H_SCYTHE_HELL", name: "Infernal Scythe" },
+      { id: "2H_DUALAXE_KEEPER", name: "Bear Paws" },
+      { id: "2H_AXE_AVALON", name: "Realmbreaker" },
+      // Gürzler (Mace)
       { id: "MAIN_MACE", name: "Mace" },
+      { id: "2H_MACE", name: "Heavy Mace" },
+      { id: "2H_FLAIL", name: "Morning Star" },
+      { id: "MAIN_ROCKMACE_KEEPER", name: "Bedrock Mace" },
+      { id: "2H_DUALMACE_AVALON", name: "Oathkeepers" },
+      // Çekiçler (Hammer)
+      { id: "MAIN_HAMMER", name: "Hammer" },
+      { id: "2H_POLEHAMMER", name: "Polehammer" },
+      { id: "2H_HAMMER", name: "Great Hammer" },
+      { id: "2H_RAM_KEEPER", name: "Grovekeeper" },
+      // Mızraklar (Spear)
       { id: "MAIN_SPEAR", name: "Spear" },
+      { id: "2H_SPEAR", name: "Pike" },
       { id: "2H_GLAIVE", name: "Glaive" },
+      { id: "MAIN_SPEAR_KEEPER", name: "Heron Spear" },
+      { id: "2H_HARPOON_HELL", name: "Spirithunter" },
+      { id: "MAIN_SPEAR_LANCE_AVALON", name: "Daybreaker" },
+      // Yaylar (Bow)
       { id: "2H_BOW", name: "Bow" },
+      { id: "2H_WARBOW", name: "Warbow" },
       { id: "2H_LONGBOW", name: "Longbow" },
+      { id: "2H_LONGBOW_UNDEAD", name: "Whispering Bow" },
+      { id: "2H_BOW_HELL", name: "Wailing Bow" },
+      { id: "2H_BOW_AVALON", name: "Mistpiercer" },
+      // Arbaletler (Crossbow)
       { id: "2H_CROSSBOW", name: "Crossbow" },
+      { id: "2H_CROSSBOWLARGE", name: "Heavy Crossbow" },
+      { id: "MAIN_1HCROSSBOW", name: "Light Crossbow" },
+      { id: "2H_REPEATINGCROSSBOW_UNDEAD", name: "Weeping Repeater" },
+      { id: "2H_DUALCROSSBOW_HELL", name: "Boltcasters" },
+      // Ateş Asaları (Fire)
       { id: "MAIN_FIRESTAFF", name: "Fire Staff" },
-      { id: "2H_INFERNOSTAFF", name: "Great Fire Staff" },
+      { id: "2H_FIRESTAFF", name: "Great Fire Staff" },
+      { id: "2H_INFERNOSTAFF", name: "Infernal Staff" },
+      { id: "MAIN_FIRESTAFF_KEEPER", name: "Wildfire Staff" },
+      { id: "2H_FIRESTAFF_HELL", name: "Brimstone Staff" },
+      // Buz Asaları (Frost)
       { id: "MAIN_FROSTSTAFF", name: "Frost Staff" },
       { id: "2H_FROSTSTAFF", name: "Great Frost Staff" },
+      { id: "2H_GLACIALSTAFF", name: "Glacial Staff" },
+      { id: "MAIN_FROSTSTAFF_KEEPER", name: "Hoarfrost Staff" },
+      { id: "2H_ICECRYSTAL_UNDEAD", name: "Permafrost Prism" },
+      // Gizem (Arcane) & Lanet (Cursed)
+      { id: "MAIN_ARCANESTAFF", name: "Arcane Staff" },
+      { id: "2H_ARCANESTAFF", name: "Great Arcane Staff" },
       { id: "MAIN_CURSEDSTAFF", name: "Cursed Staff" },
+      { id: "2H_CURSEDSTAFF", name: "Great Cursed Staff" },
+      { id: "2H_DEMONICSTAFF", name: "Demonic Staff" },
+      { id: "MAIN_CURSEDSTAFF_UNDEAD", name: "Lifecurse Staff" },
+      { id: "2H_SKULLORB_HELL", name: "Cursed Skull" },
+      // Kutsal (Holy) & Doğa (Nature)
       { id: "MAIN_HOLYSTAFF", name: "Holy Staff" },
+      { id: "2H_HOLYSTAFF", name: "Great Holy Staff" },
+      { id: "2H_DIVINESTAFF", name: "Divine Staff" },
+      { id: "MAIN_HOLYSTAFF_MORGANA", name: "Lifetouch Staff" },
+      { id: "2H_HOLYSTAFF_HELL", name: "Fallen Staff" },
       { id: "MAIN_NATURESTAFF", name: "Nature Staff" },
+      { id: "2H_NATURESTAFF", name: "Great Nature Staff" },
+      { id: "2H_WILDSTAFF", name: "Wild Staff" },
+      { id: "MAIN_NATURESTAFF_KEEPER", name: "Druidic Staff" },
+      { id: "2H_NATURESTAFF_HELL", name: "Blight Staff" },
+      // Hançerler (Dagger) & Sopalar (Quarterstaff)
       { id: "MAIN_DAGGER", name: "Dagger" },
       { id: "2H_DAGGERPAIR", name: "Dagger Pair" },
+      { id: "2H_CLAWPAIR", name: "Claws" },
+      { id: "MAIN_RAPIER_MORGANA", name: "Bloodletter" },
+      { id: "MAIN_DAGGER_HELL", name: "Demonfang" },
+      { id: "2H_DUALSICKLE_UNDEAD", name: "Deathgivers" },
       { id: "2H_QUARTERSTAFF", name: "Quarterstaff" },
+      { id: "2H_IRONCLADEDSTAFF", name: "Iron-clad Staff" },
+      { id: "2H_DOUBLEBLADEDSTAFF", name: "Double Bladed Staff" },
+      { id: "2H_COMBATSTAFF_MORGANA", name: "Black Monk Stave" },
+      // Plaka Zırhlar (Plate)
       { id: "HEAD_PLATE_SET1", name: "Soldier Helmet" },
       { id: "ARMOR_PLATE_SET1", name: "Soldier Armor" },
       { id: "SHOES_PLATE_SET1", name: "Soldier Boots" },
+      { id: "HEAD_PLATE_SET2", name: "Knight Helmet" },
+      { id: "ARMOR_PLATE_SET2", name: "Knight Armor" },
+      { id: "SHOES_PLATE_SET2", name: "Knight Boots" },
+      { id: "HEAD_PLATE_SET3", name: "Guardian Helmet" },
+      { id: "ARMOR_PLATE_SET3", name: "Guardian Armor" },
+      { id: "SHOES_PLATE_SET3", name: "Guardian Boots" },
+      // Deri Zırhlar (Leather)
       { id: "HEAD_LEATHER_SET1", name: "Mercenary Hood" },
       { id: "ARMOR_LEATHER_SET1", name: "Mercenary Jacket" },
       { id: "SHOES_LEATHER_SET1", name: "Mercenary Shoes" },
+      { id: "HEAD_LEATHER_SET2", name: "Hunter Hood" },
+      { id: "ARMOR_LEATHER_SET2", name: "Hunter Jacket" },
+      { id: "SHOES_LEATHER_SET2", name: "Hunter Shoes" },
+      { id: "HEAD_LEATHER_SET3", name: "Assassin Hood" },
+      { id: "ARMOR_LEATHER_SET3", name: "Assassin Jacket" },
+      { id: "SHOES_LEATHER_SET3", name: "Assassin Shoes" },
+      // Kumaş Zırhlar (Cloth)
       { id: "HEAD_CLOTH_SET1", name: "Scholar Cowl" },
       { id: "ARMOR_CLOTH_SET1", name: "Scholar Robe" },
       { id: "SHOES_CLOTH_SET1", name: "Scholar Sandals" },
       { id: "HEAD_CLOTH_SET2", name: "Cleric Cowl" },
       { id: "ARMOR_CLOTH_SET2", name: "Cleric Robe" },
-      { id: "SHOES_CLOTH_SET2", name: "Cleric Sandals" }
+      { id: "SHOES_CLOTH_SET2", name: "Cleric Sandals" },
+      { id: "HEAD_CLOTH_SET3", name: "Mage Cowl" },
+      { id: "ARMOR_CLOTH_SET3", name: "Mage Robe" },
+      { id: "SHOES_CLOTH_SET3", name: "Mage Sandals" }
     ];
 
     let calculatedRows = [];
@@ -473,6 +549,7 @@
       sellCity: document.getElementById("sellCity"),
       tier: document.getElementById("tier"),
       enchant: document.getElementById("enchant"),
+      qualityFilter: document.getElementById("qualityFilter"),
       premium: document.getElementById("premium"),
       maxAge: document.getElementById("maxAge"),
       searchInput: document.getElementById("searchInput"),
@@ -484,6 +561,7 @@
       progressBar: document.getElementById("progressBar"),
       modalBackdrop: document.getElementById("modalBackdrop"),
       modalTitle: document.getElementById("modalTitle"),
+      mQuality: document.getElementById("mQuality"),
       mBuy: document.getElementById("mBuy"),
       mSell: document.getElementById("mSell"),
       mTax: document.getElementById("mTax"),
@@ -493,25 +571,22 @@
       modalClose: document.getElementById("modalClose")
     };
 
-    // Tercihleri yükle
     function loadPrefs() {
-      const saved = JSON.parse(localStorage.getItem("albion_prefs") || "{}");
-      ["server", "buyCity", "sellCity", "tier", "enchant", "premium", "maxAge"].forEach(k => {
+      const saved = JSON.parse(localStorage.getItem("albion_prefs_v2") || "{}");
+      ["server", "buyCity", "sellCity", "tier", "enchant", "qualityFilter", "premium", "maxAge"].forEach(k => {
         if (saved[k]) els[k].value = saved[k];
       });
     }
 
     function savePrefs() {
       const prefs = {};
-      ["server", "buyCity", "sellCity", "tier", "enchant", "premium", "maxAge"].forEach(k => {
+      ["server", "buyCity", "sellCity", "tier", "enchant", "qualityFilter", "premium", "maxAge"].forEach(k => {
         prefs[k] = els[k].value;
       });
-      localStorage.setItem("albion_prefs", JSON.stringify(prefs));
+      localStorage.setItem("albion_prefs_v2", JSON.stringify(prefs));
     }
 
-    function formatSilver(n) {
-      return Math.round(n).toLocaleString("tr-TR");
-    }
+    function formatSilver(n) { return Math.round(n).toLocaleString("tr-TR"); }
 
     function minutesSince(isoDate) {
       if (!isoDate || isoDate.startsWith("0001")) return null;
@@ -522,9 +597,7 @@
     function formatAge(mins) {
       if (mins === null) return "Veri yok";
       if (mins < 60) return `${mins} dk`;
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      return `${h} sa ${m} dk`;
+      return `${Math.floor(mins / 60)} sa ${mins % 60} dk`;
     }
 
     function ageDot(mins) {
@@ -540,6 +613,7 @@
       const sellCity = els.sellCity.value;
       const tier = els.tier.value;
       const enchant = els.enchant.value;
+      const qFilter = els.qualityFilter.value;
       const taxRate = parseFloat(els.premium.value);
 
       const suffix = enchant === "0" ? "" : `@${enchant}`;
@@ -551,17 +625,18 @@
 
       els.fetchBtn.disabled = true;
       els.progressWrap.style.display = "block";
-      els.progressBar.style.width = "10%";
-      els.statusText.textContent = "Veriler çekiliyor...";
+      els.progressBar.style.width = "5%";
+      els.statusText.textContent = "Veriler parça parça çekiliyor (birebir kalite eşleştirmesi ile)...";
 
       const locations = encodeURIComponent(`${buyCity},${sellCity}`);
-      const chunkSize = 18;
+      const qualitiesParam = qFilter === "all" ? "1,2,3,4,5" : qFilter;
+      const chunkSize = 20;
       const allData = [];
 
       try {
         for (let i = 0; i < fullItems.length; i += chunkSize) {
           const chunk = fullItems.slice(i, i + chunkSize).map(x => x.fullId).join(",");
-          const url = `${server}/api/v2/stats/prices/${chunk}.json?locations=${locations}`;
+          const url = `${server}/api/v2/stats/prices/${chunk}.json?locations=${locations}&qualities=${qualitiesParam}`;
           const res = await fetch(url);
           if (!res.ok) throw new Error(`API Hatası: ${res.status}`);
           const data = await res.json();
@@ -570,50 +645,48 @@
           els.progressBar.style.width = `${pct}%`;
         }
 
-        // Fiyatları eşleştir (Kalite 1 - Normal öncelikli veya en iyi fiyat)
-        calculatedRows = fullItems.map(item => {
-          const itemPrices = allData.filter(d => d.item_id === item.fullId);
-          const buyEntries = itemPrices.filter(d => d.city === buyCity && d.sell_price_min > 0);
-          const sellEntries = itemPrices.filter(d => d.city === sellCity && d.buy_price_max > 0);
+        // Birebir (Eşya ID + Kalite) eşleştirmesi
+        const rows = [];
+        const qualitiesToCheck = qFilter === "all" ? [1, 2, 3, 4, 5] : [parseInt(qFilter, 10)];
 
-          if (!buyEntries.length || !sellEntries.length) return null;
+        fullItems.forEach(item => {
+          qualitiesToCheck.forEach(q => {
+            const buyEntry = allData.find(d => d.item_id === item.fullId && d.city === buyCity && d.quality === q && d.sell_price_min > 0);
+            const sellEntry = allData.find(d => d.item_id === item.fullId && d.city === sellCity && d.quality === q && d.buy_price_max > 0);
 
-          // En ucuz alış sell order
-          buyEntries.sort((a, b) => a.sell_price_min - b.sell_price_min);
-          const bestBuy = buyEntries[0];
+            if (!buyEntry || !sellEntry) return;
 
-          // En yüksek satış buy order
-          sellEntries.sort((a, b) => b.buy_price_max - a.buy_price_max);
-          const bestSell = sellEntries[0];
+            const buyPrice = buyEntry.sell_price_min;
+            const sellPrice = sellEntry.buy_price_max;
+            const tax = sellPrice * taxRate;
+            const netSell = sellPrice - tax;
+            const netProfit = netSell - buyPrice;
+            const roi = (netProfit / buyPrice) * 100;
 
-          const buyPrice = bestBuy.sell_price_min;
-          const sellPrice = bestSell.buy_price_max;
-          const tax = sellPrice * taxRate;
-          const netSell = sellPrice - tax;
-          const netProfit = netSell - buyPrice;
-          const roi = (netProfit / buyPrice) * 100;
+            rows.push({
+              fullId: item.fullId,
+              cleanName: item.name,
+              displayName: item.displayName,
+              quality: q,
+              qualityName: QUALITY_NAMES[q] || `Q${q}`,
+              buyPrice,
+              sellPrice,
+              tax,
+              netSell,
+              netProfit,
+              roi,
+              buyAge: minutesSince(buyEntry.sell_price_min_date),
+              sellAge: minutesSince(sellEntry.buy_price_max_date)
+            });
+          });
+        });
 
-          return {
-            fullId: item.fullId,
-            cleanName: item.name,
-            displayName: item.displayName,
-            buyPrice,
-            sellPrice,
-            tax,
-            netSell,
-            netProfit,
-            roi,
-            buyAge: minutesSince(bestBuy.sell_price_min_date),
-            sellAge: minutesSince(bestSell.buy_price_max_date)
-          };
-        }).filter(Boolean);
-
-        calculatedRows.sort((a, b) => b.netProfit - a.netProfit);
+        calculatedRows = rows.sort((a, b) => b.netProfit - a.netProfit);
         renderTable();
-        els.statusText.textContent = `${calculatedRows.length} eşya için canlı veri eşleştirildi.`;
+        els.statusText.textContent = `Toplam ${calculatedRows.length} eşya/kalite kombinasyonu birebir eşleştirildi.`;
       } catch (err) {
         console.error(err);
-        els.statusText.textContent = "Veri çekilirken hata oluştu. İnternet veya sunucu durumunu kontrol et.";
+        els.statusText.textContent = "Veri çekilirken hata oluştu.";
         els.resultsBody.innerHTML = `<tr><td colspan="6" class="empty-state">Bağlantı hatası: ${err.message}</td></tr>`;
       } finally {
         els.fetchBtn.disabled = false;
@@ -635,7 +708,7 @@
       });
 
       if (!filtered.length) {
-        els.resultsBody.innerHTML = `<tr><td colspan="6" class="empty-state">Seçili filtrelere uygun güncel veri bulunamadı.</td></tr>`;
+        els.resultsBody.innerHTML = `<tr><td colspan="6" class="empty-state">Seçili filtrelere uygun güncel eşleşme bulunamadı.</td></tr>`;
         return;
       }
 
@@ -643,12 +716,15 @@
         <tr data-idx="${idx}">
           <td>
             <div class="item-cell">
-              <img src="https://render.albiononline.com/v1/item/${r.fullId}.png" alt="${r.cleanName}" loading="lazy" />
+              <img src="https://render.albiononline.com/v1/item/${r.fullId}.png?quality=${r.quality}" alt="${r.cleanName}" loading="lazy" />
               <div>
-                <div class="item-title">${r.displayName}</div>
+                <div class="item-title">
+                  ${r.displayName}
+                  <span class="q-badge q-${r.quality}">${r.qualityName}</span>
+                </div>
                 <div class="item-sub">
                   <span>${r.fullId}</span>
-                  <button class="copy-btn" onclick="copyName(event, '${r.cleanName.split(' (')[0]}')">Kopyala</button>
+                  <button class="copy-btn" onclick="copyName(event, '${r.cleanName}')">Kopyala</button>
                 </div>
               </div>
             </div>
@@ -664,7 +740,6 @@
         </tr>
       `).join("");
 
-      // Satır tıklama -> Detay modal
       els.resultsBody.querySelectorAll("tr").forEach((tr, i) => {
         tr.addEventListener("click", () => openModal(filtered[i]));
       });
@@ -679,7 +754,8 @@
     }
 
     function openModal(item) {
-      els.modalTitle.textContent = item.displayName;
+      els.modalTitle.innerHTML = `${item.displayName} <span class="q-badge q-${item.quality}">${item.qualityName}</span>`;
+      els.mQuality.textContent = item.qualityName;
       els.mBuy.textContent = `${formatSilver(item.buyPrice)} gümüş`;
       els.mSell.textContent = `${formatSilver(item.sellPrice)} gümüş`;
       els.mTax.textContent = `-${formatSilver(item.tax)} gümüş`;
