@@ -263,7 +263,7 @@
     <header>
       <div>
         <h1>Albion Online Arbitraj & Black Market Pro</h1>
-        <span>Birebir Quality (Kalite) eşleştirmeli, 100+ eşyalık canlı takip paneli</span>
+        <span>Birebir Quality (Kalite) eşleştirmeli, tüm büyü (.0 - .3) taramalı hızlı takip paneli</span>
       </div>
     </header>
 
@@ -318,8 +318,9 @@
       <div class="control-group">
         <label>Büyü (Enchant)</label>
         <select id="enchant">
+          <option value="all" selected>Tümü (.0 - .3)</option>
           <option value="0">.0 (Normal)</option>
-          <option value="1" selected>.1</option>
+          <option value="1">.1</option>
           <option value="2">.2</option>
           <option value="3">.3</option>
         </select>
@@ -369,7 +370,7 @@
     </div>
 
     <div class="status-bar">
-      <span id="statusText">Hazır. Filtreleri seçip "Fiyatları Getir" butonuna bas.</span>
+      <span id="statusText">Hazır. Sadece Tier seçip "Fiyatları Getir" butonuna basabilirsin.</span>
       <span><input type="checkbox" id="onlyProfit" checked /> Sadece kârlı olanları göster</span>
     </div>
 
@@ -416,7 +417,6 @@
       5: "Masterpiece"
     };
 
-    // Genişletilmiş ve doğrulanmış Albion Online temel eşya listesi (100+ eşya)
     const BASE_ITEMS = [
       // Çanta & Pelerin
       { id: "BAG", name: "Bag" },
@@ -572,7 +572,7 @@
     };
 
     function loadPrefs() {
-      const saved = JSON.parse(localStorage.getItem("albion_prefs_v2") || "{}");
+      const saved = JSON.parse(localStorage.getItem("albion_prefs_v3") || "{}");
       ["server", "buyCity", "sellCity", "tier", "enchant", "qualityFilter", "premium", "maxAge"].forEach(k => {
         if (saved[k]) els[k].value = saved[k];
       });
@@ -583,7 +583,7 @@
       ["server", "buyCity", "sellCity", "tier", "enchant", "qualityFilter", "premium", "maxAge"].forEach(k => {
         prefs[k] = els[k].value;
       });
-      localStorage.setItem("albion_prefs_v2", JSON.stringify(prefs));
+      localStorage.setItem("albion_prefs_v3", JSON.stringify(prefs));
     }
 
     function formatSilver(n) { return Math.round(n).toLocaleString("tr-TR"); }
@@ -616,21 +616,27 @@
       const qFilter = els.qualityFilter.value;
       const taxRate = parseFloat(els.premium.value);
 
-      const suffix = enchant === "0" ? "" : `@${enchant}`;
-      const fullItems = BASE_ITEMS.map(item => ({
-        ...item,
-        fullId: `${tier}_${item.id}${suffix}`,
-        displayName: `${tier}.${enchant} ${item.name}`
-      }));
+      const enchantsToCheck = enchant === "all" ? ["0", "1", "2", "3"] : [enchant];
+      const fullItems = [];
+      BASE_ITEMS.forEach(item => {
+        enchantsToCheck.forEach(e => {
+          const suffix = e === "0" ? "" : `@${e}`;
+          fullItems.push({
+            ...item,
+            fullId: `${tier}_${item.id}${suffix}`,
+            displayName: `${tier}.${e} ${item.name}`
+          });
+        });
+      });
 
       els.fetchBtn.disabled = true;
       els.progressWrap.style.display = "block";
       els.progressBar.style.width = "5%";
-      els.statusText.textContent = "Veriler parça parça çekiliyor (birebir kalite eşleştirmesi ile)...";
+      els.statusText.textContent = `Veriler hızlıca çekiliyor (${fullItems.length} eşya varyasyonu)...`;
 
       const locations = encodeURIComponent(`${buyCity},${sellCity}`);
       const qualitiesParam = qFilter === "all" ? "1,2,3,4,5" : qFilter;
-      const chunkSize = 20;
+      const chunkSize = 40;
       const allData = [];
 
       try {
@@ -645,7 +651,6 @@
           els.progressBar.style.width = `${pct}%`;
         }
 
-        // Birebir (Eşya ID + Kalite) eşleştirmesi
         const rows = [];
         const qualitiesToCheck = qFilter === "all" ? [1, 2, 3, 4, 5] : [parseInt(qFilter, 10)];
 
